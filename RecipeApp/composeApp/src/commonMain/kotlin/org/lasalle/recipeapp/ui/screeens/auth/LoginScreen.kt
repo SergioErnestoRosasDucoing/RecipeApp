@@ -4,15 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -60,77 +69,125 @@ fun LoginScreen(navController : NavController){
             .fillMaxSize()
             .background(colors.background)
     ) {
-        //FONDO
+        // FONDO con el color primario
         Column(
             modifier = Modifier
                 .fillMaxSize()
         ){
             Box(
                 modifier = Modifier
-
                     .fillMaxWidth()
-                    .height(300.dp)
+                    .height(350.dp)
                     .clip(RoundedCornerShape(
-                        bottomEnd = 30.dp,
-                        bottomStart = 30.dp
+                        bottomEnd = 60.dp,
+                        bottomStart = 60.dp
                     ))
                     .background(colors.primary)
 
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-
-            )
-
+            Spacer(Modifier.weight(1f))
         }
-        //CARD
+
+        // TÍTULO
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 100.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "RecipeApp",
+                color = colors.onPrimary,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Black
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Inicia sesión para empezar a cocinar",
+                color = colors.onPrimary.copy(alpha = 0.8f),
+                fontSize = 16.sp,
+            )
+        }
+
+        // CARD de inicio de sesión
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(horizontal = 20.dp)
-                .height(350.dp)
+                .padding(horizontal = 24.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(colors.surface),
+                .background(colors.surface)
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Bienvenido"
+                text = "Bienvenido de Nuevo",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = colors.onSurface,
+                modifier = Modifier.padding(bottom = 20.dp)
             )
 
+            // Campo de Email
             OutlinedTextField(
                 value = email,
                 onValueChange = { email =  it},
-                placeholder = { Text("Correo Electronico")},
-                modifier = Modifier
-                    .fillMaxWidth()
+                placeholder = { Text("Correo Electrónico")},
+                leadingIcon = { Icon(Icons.Default.Email, contentDescription = "Email") },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = colors.primary,
+                    unfocusedBorderColor = colors.onSurface.copy(alpha = 0.3f),
+                    focusedLabelColor = colors.primary,
+                    unfocusedLabelColor = colors.onSurfaceVariant
+                )
             )
+            Spacer(Modifier.height(16.dp))
 
+            // Campo de Contraseña
             OutlinedTextField(
                 value = password,
                 onValueChange = { password =  it},
                 placeholder = { Text("Contraseña")},
-                modifier = Modifier
-                    .fillMaxWidth()
+                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = "Contraseña") },
+                shape = RoundedCornerShape(12.dp),
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = colors.primary,
+                    unfocusedBorderColor = colors.onSurface.copy(alpha = 0.3f),
+                    focusedLabelColor = colors.primary,
+                    unfocusedLabelColor = colors.onSurfaceVariant
+                )
             )
+            Spacer(Modifier.height(24.dp))
 
+            // Botón de Inicio de Sesión
             Button(
                 onClick = {
-                if (email.isBlank() || password.isBlank()) return@Button
+                    if (email.isBlank() || password.isBlank()) return@Button
 
-                authViewModel.login(
-                    email = email,
-                    password = password
-                )},
-                colors = ButtonDefaults.buttonColors())
+                    authViewModel.login(
+                        email = email,
+                        password = password
+                    )},
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.primary
+                )
+            )
             {
                 Text(
-                    text = "Iniciar Sesión"
+                    text = "Iniciar Sesión",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
-
-
         }
     }
 }
