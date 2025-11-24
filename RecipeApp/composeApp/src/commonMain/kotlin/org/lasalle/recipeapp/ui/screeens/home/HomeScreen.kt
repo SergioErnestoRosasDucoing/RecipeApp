@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -63,6 +64,7 @@ import org.lasalle.recipeapp.ui.HomeScreenRoute
 import org.lasalle.recipeapp.ui.LoginScreenRoute
 import org.lasalle.recipeapp.ui.RecipeTheme
 import org.lasalle.recipeapp.ui.screeens.auth.LoginScreen
+import org.lasalle.recipeapp.ui.screeens.home.components.ListItem
 import org.lasalle.recipeapp.ui.screeens.home.components.LoadingOverlay
 import org.lasalle.recipeapp.ui.screeens.home.components.RecipeCard
 import org.lasalle.recipeapp.ui.viewmodels.HomeViewModel
@@ -95,11 +97,14 @@ fun HomeScreen( navController: NavController){
             .background(colors.background)
             .padding(15.dp)
     ) {
+
+
         // HEADER
         item {
             Row (
                 modifier = Modifier
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .padding(top = 30.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column (
@@ -107,10 +112,13 @@ fun HomeScreen( navController: NavController){
                         .weight(1f)
                 ){
                     Text(
-                        text = "Hola"
+                        text = "Hola",
+                        color = colors.onSurfaceVariant
                     )
                     Text(
-                        text = "Sergio Ernesto"
+                        text = "Sergio Ernesto",
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                     )
                 }
                 Box(
@@ -151,8 +159,13 @@ fun HomeScreen( navController: NavController){
         item {
             Spacer(Modifier.height(15.dp))
             Text(
-                text = "Crea, cocina, comparte y disfruta"
+                text = "Crea, cocina, comparte y disfruta",
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.titleLarge,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold
             )
+            Spacer(Modifier.height(15.dp))
             OutlinedTextField(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -207,10 +220,15 @@ fun HomeScreen( navController: NavController){
 
         // Tus recetas recientes
         item {
+            Spacer(Modifier.height(15.dp))
             Text(
-                text = "Tus recetas recientes"
+                text = "Tus recetas recientes",
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.titleMedium,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
             )
-
+            Spacer(Modifier.height(15.dp))
             LazyRow (
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -248,10 +266,13 @@ fun HomeScreen( navController: NavController){
                 "Sin horno",
                 "Desayunos"
             )
+            Spacer(Modifier.height(25.dp))
             Text(
                 text = "Ideas Rápidas",
                 color = colors.onSurface,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                fontSize = 25.sp
             )
             Spacer(Modifier.height(10.dp))
             LazyRow (
@@ -312,6 +333,45 @@ fun HomeScreen( navController: NavController){
                 )
             }
         }
+
+        // Todas tus recetas
+        item {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = "Todas tus recetas",
+                color = colors.onSurface,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge
+            )
+            Spacer(Modifier.height(15.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                vm.recipes.forEach { recipe ->
+                    ListItem(
+                        recipe = recipe,
+                        onClick = {
+                            scope.launch {
+                                val preview = RecipePreview(
+                                    title = recipe.title,
+                                    category = recipe.category,
+                                    imageUrl = recipe.imageUrl,
+                                    ingredients = recipe.ingredients,
+                                    instructions = recipe.instructions,
+                                    minutes = recipe.minutes,
+                                    stars = recipe.stars,
+                                    prompt = ""
+                                )
+                                vm.showModalFromList(preview)
+                                sheetState.partialExpand()
+                            }
+                        }
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+            }
+        }
+
 
     }
     if (vm.isLoading){
@@ -427,6 +487,9 @@ fun HomeScreen( navController: NavController){
                         verticalAlignment = Alignment.Top,
                         modifier = Modifier.fillMaxWidth()
                     ) {
+
+
+
                         Text(
                             text = "${index + 1}. ",
                             color = colors.primary,
@@ -448,16 +511,20 @@ fun HomeScreen( navController: NavController){
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
+
+                    val isRecipeGenerated = !vm.isGenerated
                     Button(
                         onClick = {
-                            scope.launch {
-                                sheetState.hide()
-                                vm.hideModal()
-                            }
-
-                            if (!vm.isGenerated) {
+                            if (isRecipeGenerated) {
                                 vm.saveRecipeInDb()
-                                vm.isGenerated = true
+                                scope.launch {
+                                    sheetState.hide()
+                                }
+                            } else {
+                                scope.launch {
+                                    sheetState.hide()
+                                    vm.hideModal()
+                                }
                             }
                         },
                         shape = RoundedCornerShape(12.dp)
